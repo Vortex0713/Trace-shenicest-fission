@@ -1,0 +1,119 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url = env("DATABASE_URL")
+}
+
+model Source {
+  id String @id
+  caseId String?
+  title String
+  url String?
+  type String
+  organization String
+  publishDate DateTime
+  retrievedDate DateTime
+  credibilityBase Float
+  contentSnapshot String
+  evidences Evidence[]
+  updates UpdateEvent[]
+}
+
+model Evidence {
+  id String @id
+  sourceId String
+  source Source @relation(fields:[sourceId], references:[id])
+  claimText String
+  dataValue String?
+  unit String?
+  caliber String
+  timeRange String
+  scope String
+  quoteLocation String
+  extractionMethod String
+  extractionDate DateTime
+  extractionConfidence Float @default(0.8)
+  metricKey String
+  status String @default("待核")
+  sourceMatchAccuracy Float @default(0)
+  fetchMs Int @default(0)
+  readable Boolean @default(false)
+  sourceType String @default("公开资料")
+}
+
+model Claim {
+  id String @id
+  caseId String?
+  type String
+  status String
+  confidence Float
+  scope String
+  assumptions String
+  evidenceIds String
+  contradictedBy String
+  text String
+  matchAccuracy Float @default(0)
+  importanceScore Float @default(0)
+  searchDurationMs Int @default(0)
+  searchFound Int @default(0)
+  searchReadable Int @default(0)
+  searchedAt DateTime?
+}
+
+model Conclusion {
+  id String @id
+  caseId String?
+  title String
+  statement String
+  claimIds String
+  status String
+  owner String
+  reviewedAt DateTime?
+  createdAt DateTime
+}
+
+model UpdateEvent {
+  id String @id
+  sourceId String
+  source Source @relation(fields:[sourceId], references:[id])
+  changeDescription String
+  detectedDate DateTime
+  affectedEvidenceIds String
+  affectedClaimIds String
+  affectedConclusionIds String
+  impactScore Float
+  resolved Boolean @default(false)
+}
+
+model Relationship {
+  id String @id @default(cuid())
+  fromType String
+  fromId String
+  toType String
+  toId String
+  relation String
+  @@index([fromType, fromId])
+  @@index([toType, toId])
+}
+
+model AuditLog {
+  id String @id @default(cuid())
+  nodeType String
+  nodeId String
+  action String
+  operator String
+  note String
+  createdAt DateTime @default(now())
+}
+
+model ResearchCase {
+  id String @id
+  title String
+  originalText String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  archived Boolean @default(false)
+}

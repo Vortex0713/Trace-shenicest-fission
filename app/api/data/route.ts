@@ -1,0 +1,5 @@
+import { NextResponse } from 'next/server';
+import { getDataset } from '@/lib/db';
+import { detectConflicts, scoreEvidence } from '@/lib/engine';
+export const dynamic='force-dynamic';
+export async function GET(req:Request){const all=await getDataset(),caseId=new URL(req.url).searchParams.get('caseId');let data=all;if(caseId){const sources=all.sources.filter(x=>x.caseId===caseId),sourceIds=new Set(sources.map(x=>x.id)),evidences=all.evidences.filter(x=>sourceIds.has(x.sourceId)),claims=all.claims.filter(x=>x.caseId===caseId),conclusions=all.conclusions.filter(x=>x.caseId===caseId),nodeIds=new Set([...sources,...evidences,...claims,...conclusions].map(x=>x.id));data={...all,sources,evidences,claims,conclusions,relationships:all.relationships.filter(x=>nodeIds.has(x.fromId)&&nodeIds.has(x.toId)),updates:all.updates.filter(x=>x.affectedConclusionIds.some(id=>nodeIds.has(id))),audits:all.audits.filter(x=>nodeIds.has(x.nodeId))}}return NextResponse.json({...data,conflicts:detectConflicts(data),scores:Object.fromEntries(data.evidences.map(e=>[e.id,scoreEvidence(e,data)]))});}

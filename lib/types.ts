@@ -1,0 +1,10 @@
+export type Status = '草稿'|'待核'|'已验证'|'已驳回';
+export type ResearchCase = {id:string;title:string;originalText:string;createdAt:string;updatedAt:string;archived:boolean};
+export type Source = {id:string;caseId?:string|null;title:string;url?:string;type:string;organization:string;publishDate:string;retrievedDate:string;credibilityBase:number;contentSnapshot:string};
+export type Evidence = {id:string;sourceId:string;claimText:string;dataValue?:string;unit?:string;caliber:string;timeRange:string;scope:string;quoteLocation:string;extractionMethod:string;extractionDate:string;extractionConfidence:number;metricKey:string;status:Status;sourceMatchAccuracy:number;fetchMs:number;readable:boolean;sourceType:string};
+export type Claim = {id:string;caseId?:string|null;type:'事实'|'观点'|'估算'|'预测';status:Status;confidence:number;matchAccuracy:number;importanceScore:number;scope:string;assumptions:string[];evidenceIds:string[];contradictedBy:string[];text:string;searchDurationMs:number;searchFound:number;searchReadable:number;searchedAt:string|null};
+export type Conclusion = {id:string;caseId?:string|null;title:string;statement:string;claimIds:string[];status:Status;owner:string;reviewedAt:string|null;createdAt:string};
+export type Relationship = {id?:string;fromType:string;fromId:string;toType:string;toId:string;relation:'supports'|'contradicts'|'depends'|'assumes'|'derivesFrom'};
+export type UpdateEvent = {id:string;sourceId:string;changeDescription:string;detectedDate:string;affectedEvidenceIds:string[];affectedClaimIds:string[];affectedConclusionIds:string[];impactScore:number;resolved:boolean};
+export type AuditLog = {id:string;nodeType:string;nodeId:string;action:string;operator:string;note:string;createdAt:string};
+export type Dataset = {cases:ResearchCase[];sources:Source[];evidences:Evidence[];claims:Claim[];conclusions:Conclusion[];relationships:Relationship[];updates:UpdateEvent[];audits:AuditLog[]};
